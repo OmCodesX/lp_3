@@ -1,0 +1,55 @@
+// Online Java Compiler
+// Use this editor to write, compile and run your Java code online
+import java.util.*;
+class Main {
+    public static int fibo(int n)
+    {
+        if(n<0)
+        {
+            return -1;
+        }
+        if(n==0 || n==1)
+        {
+            return n;
+        }
+        return fibo(n-1)+fibo(n-2);
+    }
+    
+    public static void fibo2(int n)
+    {
+        if(n<0)
+        {
+            System.out.println("doex not exit");
+            return;
+        }
+        if(n==0 || n==1)
+        {
+            System.out.println(n);
+        }else{
+            
+        int f1=0;
+        int f2=1;
+        System.out.print(f1+ " "+ f2 );
+        for(int i=2;i<=n;i++)
+        {
+        
+            int fn=f1+f2;
+            System.out.print(" "+fn);
+            f1=f2;
+            f2=fn;
+        }
+        System.out.println("");
+        }
+    }
+        
+        
+    public static void main(String[] args) {
+        Scanner sc =new Scanner(System.in);
+        System.out.println("Enter the number : ");
+        int n;
+        n=sc.nextInt();
+        System.out.println(n+ "th fibonachi no : "+ fibo(n));
+        System.out.println("serirs is here ");
+        fibo2(n);
+    }
+}

@@ -1,0 +1,88 @@
+
+
+
+
+import numpy as np                                  # for numerical operations
+import pandas as pd                                 # for handling tabular data
+from sklearn.model_selection import train_test_split  # for splitting dataset into train/test
+from sklearn.neighbors import KNeighborsClassifier     # for implementing KNN algorithm
+from sklearn.metrics import (                         # for model evaluation metrics
+    confusion_matrix, accuracy_score,
+    precision_score, recall_score, f1_score
+)
+
+# ----------------------------------------------------------
+# STEP 1: Load the Dataset
+# ----------------------------------------------------------
+data = pd.read_csv('diabetes.csv')    # reading the dataset file named 'diabetes.csv'
+print(data.head())                    # display first 5 rows to understand the structure
+
+# ----------------------------------------------------------
+# STEP 2: Check for Missing Values
+# ----------------------------------------------------------
+print(data.isnull().sum())            # check how many missing values are present in each column
+
+# ----------------------------------------------------------
+# STEP 3: Data Cleaning and Preprocessing
+# ----------------------------------------------------------
+# In this dataset, 0 values in columns like Glucose, BloodPressure, etc. are invalid.
+# We will replace 0 with NaN and then fill missing values with the column mean.
+
+cols_to_replace = ['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI']
+for column in cols_to_replace:
+    data[column].replace(0, np.nan, inplace=True)               # replace 0 with NaN
+    data[column].fillna(round(data[column].mean(skipna=True)), inplace=True)  # fill NaN with mean value
+
+# ----------------------------------------------------------
+# STEP 4: Split Dataset into Features and Target
+# ----------------------------------------------------------
+X = data.iloc[:, :8]       # independent features (first 8 columns)
+Y = data['Outcome']        # dependent feature / target variable
+
+# ----------------------------------------------------------
+# STEP 5: Split the Dataset into Training and Testing Sets
+# ----------------------------------------------------------
+# We use 80% data for training and 20% for testing.
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=0
+)
+
+# ----------------------------------------------------------
+# STEP 6: Build and Train the KNN Model
+# ----------------------------------------------------------
+# We will use k = 5 (i.e., consider 5 nearest neighbors)
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, Y_train)     # train the model on training data
+
+# ----------------------------------------------------------
+# STEP 7: Make Predictions on Test Data
+# ----------------------------------------------------------
+knn_pred = knn.predict(X_test)   # predict the outcomes for test set
+
+# ----------------------------------------------------------
+# STEP 8: Evaluate the Model
+# ----------------------------------------------------------
+# We will calculate confusion matrix, accuracy, precision, recall, and F1 score
+cm = confusion_matrix(Y_test, knn_pred)
+accuracy = accuracy_score(Y_test, knn_pred)
+error_rate = 1 - accuracy
+precision = precision_score(Y_test, knn_pred)
+recall = recall_score(Y_test, knn_pred)
+f1 = f1_score(Y_test, knn_pred)
+
+# ----------------------------------------------------------
+# STEP 9: Display Results
+# ----------------------------------------------------------
+print("Confusion Matrix:\n", cm)        # shows TP, FP, TN, FN
+print("Accuracy Score:", accuracy)      # overall accuracy of the model
+print("Error Rate:", error_rate)        # how often model predicts incorrectly
+print("Precision Score:", precision)    # of predicted positives, how many were correct
+print("Recall Score:", recall)          # of actual positives, how many were found
+print("F1 Score:", f1)                  # harmonic mean of precision and recall
+
+# ----------------------------------------------------------
+# STEP 10: Conclusion
+# ----------------------------------------------------------
+# The KNN algorithm classifies diabetes presence based on nearest data points.
+# Accuracy depends on the chosen 'k' value, quality of data, and preprocessing steps.
+# You can try changing n_neighbors value to 3, 7, etc. to observe how performance changes.
